@@ -210,7 +210,14 @@ try{const bin=Uint8Array.from(atob('Z2xURgIAAACwqwgA9AgAAEpTT057ImFzc2V0IjogeyJ2
  const fail=e=>$('st').textContent='v28 · ошибка елей: '+(e.message||e.type||e);
  Promise.all(Object.keys(src).map(k=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const tx=new T.Texture(im);tx.flipY=false;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=4;tx.needsUpdate=true;maps[k]=tx;ok()};im.onerror=()=>no(new Error('картинка '+k));im.src=src[k]})))
  .then(()=>new T.GLTFLoader().parse(bin.buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){const k=o.material.name,tx=maps[k]||null;o.material=new T.MeshLambertMaterial({map:tx,emissiveMap:tx,emissive:0x333a44,side:T.DoubleSide,alphaTest:k=='spruce'?.43:0})}});
-  for(let i=0;i<22;i++){const c=g.scene.clone();c.visible=false;scene.add(c);pool.push(c)}$('st').textContent='v28 · ели: 3D'},fail)).catch(fail)}catch(e){$('st').textContent='v28 · ошибка елей: '+e.message}
+  const bb=new T.Box3().setFromObject(g.scene),W=2*Math.max(-bb.min.x,bb.max.x,-bb.min.z,bb.max.z),H=bb.max.y-bb.min.y,cy=(bb.max.y+bb.min.y)/2;
+  const shot=new T.Scene(),copy=g.scene.clone();copy.traverse(o=>{if(o.isMesh)o.material=new T.MeshBasicMaterial({map:o.material.map,alphaTest:o.material.alphaTest,side:T.DoubleSide,toneMapped:false})});shot.add(copy);
+  const oc=new T.OrthographicCamera(-W/2,W/2,H/2,-H/2,.1,100);oc.position.set(0,cy,50);oc.lookAt(0,cy,0);
+  const rt=new T.WebGLRenderTarget(512,1024,{minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true});rt.texture.generateMipmaps=true;
+  ren.setClearColor(0x16322a,0);ren.setRenderTarget(rt);ren.clear();ren.render(shot,oc);ren.setRenderTarget(null);ren.setClearColor(0x000000,1);
+  const far=new T.MeshLambertMaterial({map:rt.texture,emissiveMap:rt.texture,emissive:0x333a44,side:T.DoubleSide,alphaTest:.3}),pg=new T.PlaneGeometry(W,H);
+  trees.forEach(t=>t.children.forEach(c=>{c.geometry=pg;c.material=far;c.position.y=cy}));
+  for(let i=0;i<22;i++){const c=g.scene.clone();c.visible=false;scene.add(c);pool.push(c)}$('st').textContent='v29 · ели: 3D'},fail)).catch(fail)}catch(e){$('st').textContent='v28 · ошибка елей: '+e.message}
 reset();requestAnimationFrame(frame);
 </script>
 </body>
